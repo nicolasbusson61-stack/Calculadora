@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Calculadora de Pagos — Miami Car Deals</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --green: #1D9E75;
+    --green-dark: #0F6E56;
+    --green-light: #E1F5EE;
+    --green-mid: #9FE1CB;
+    --bg: #F7F7F5;
+    --card: #FFFFFF;
+    --text: #1a1a1a;
+    --muted: #6b6b6b;
+    --border: #e5e5e3;
+    --warn-bg: #FAEEDA;
+    --warn: #854F0B;
+    --danger-bg: #FCEBEB;
+    --danger: #A32D2D;
+    --success-bg: #EAF3DE;
+    --success: #3B6D11;
+    --radius: 14px;
+    --radius-sm: 8px;
+  }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    padding: 2rem 1rem;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .wrap {
+    width: 100%;
+    max-width: 480px;
+  }
+
+  /* Header */
+  .header {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 2rem;
+  }
+
+  .logo {
+    width: 44px;
+    height: 44px;
+    background: var(--green);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .logo svg { width: 24px; height: 24px; fill: white; }
+
+  .header-text h1 {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    line-height: 1.2;
+  }
+
+  .header-text p {
+    font-size: 12px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+
+  /* Card */
+  .card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    margin-bottom: 1rem;
+  }
+
+  .card-title {
+    font-size: 12px;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    color: var(--muted);
+    margin-bottom: 1.25rem;
+  }
+
+  /* Fields */
+  .field { margin-bottom: 1rem; }
+  .field:last-child { margin-bottom: 0; }
+
+  .field label {
+    display: block;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 6px;
+  }
+
+  .input-wrap {
+    position: relative;
+  }
+
+  .input-prefix {
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    font-size: 14px;
+    color: var(--muted);
+    font-weight: 500;
+    pointer-events: none;
+  }
+
+  input[type="number"],
+  select {
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--text);
+    background: var(--bg);
+    outline: none;
+    transition: border-color .15s;
+    appearance: none;
+    -webkit-appearance: none;
+  }
+
+  input[type="number"] { padding: 0 12px 0 28px; }
+  select { padding: 0 36px 0 12px; cursor: pointer; }
+
+  input[type="number"]:focus,
+  select:focus {
+    border-color: var(--green);
+    background: white;
+  }
+
+  .select-wrap {
+    position: relative;
+  }
+
+  .select-wrap::after {
+    content: '';
+    position: absolute;
+    right: 14px;
+    top: 50%;
+    transform: translateY(-50%);
+    width: 0;
+    height: 0;
+    border-left: 5px solid transparent;
+    border-right: 5px solid transparent;
+    border-top: 6px solid var(--muted);
+    pointer-events: none;
+  }
+
+  .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+
+  /* Status */
+  .status {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: .75rem 1rem;
+    border-radius: var(--radius-sm);
+    font-size: 13px;
+    font-weight: 500;
+    margin-bottom: 1rem;
+    transition: all .2s;
+  }
+
+  .status svg { width: 18px; height: 18px; flex-shrink: 0; }
+  .status-good { background: var(--success-bg); color: var(--success); }
+  .status-warn { background: var(--warn-bg); color: var(--warn); }
+  .status-bad { background: var(--danger-bg); color: var(--danger); }
+
+  /* Result */
+  .result-card {
+    background: var(--green);
+    border-radius: var(--radius);
+    padding: 1.75rem 1.5rem 1.5rem;
+    margin-bottom: 1rem;
+    color: white;
+  }
+
+  .result-label {
+    font-size: 12px;
+    font-weight: 500;
+    opacity: .75;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+    margin-bottom: 6px;
+  }
+
+  .result-amount {
+    font-family: 'DM Mono', monospace;
+    font-size: 48px;
+    font-weight: 500;
+    line-height: 1;
+    margin-bottom: 4px;
+  }
+
+  .result-sub {
+    font-size: 12px;
+    opacity: .65;
+    margin-bottom: 1.5rem;
+  }
+
+  .metrics {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 8px;
+  }
+
+  .metric {
+    background: rgba(255,255,255,.15);
+    border-radius: var(--radius-sm);
+    padding: .625rem .75rem;
+  }
+
+  .metric .m-label {
+    font-size: 10px;
+    opacity: .7;
+    text-transform: uppercase;
+    letter-spacing: .04em;
+    margin-bottom: 4px;
+  }
+
+  .metric .m-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    font-weight: 500;
+  }
+
+  /* CTA */
+  .cta-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  .cta-card p {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 1rem;
+    line-height: 1.5;
+  }
+
+  .cta-card p strong {
+    color: var(--text);
+  }
+
+  .btn-wa {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    width: 100%;
+    height: 48px;
+    background: #25D366;
+    color: white;
+    border: none;
+    border-radius: var(--radius-sm);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+    transition: background .15s, transform .1s;
+  }
+
+  .btn-wa:hover { background: #1ebe5d; }
+  .btn-wa:active { transform: scale(.98); }
+
+  .btn-wa svg { width: 20px; height: 20px; fill: white; }
+
+  /* Disclaimer */
+  .disclaimer {
+    font-size: 11px;
+    color: var(--muted);
+    text-align: center;
+    line-height: 1.5;
+    padding: 0 1rem;
+  }
+
+  /* Mobile */
+  @media (max-width: 400px) {
+    .result-amount { font-size: 38px; }
+    .row2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+
+  <div class="header">
+    <div class="logo">
+      <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+        <path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99zM6.85 7h10.29l1.08 3.11H5.77L6.85 7zM19 17H5v-5h14v5z"/>
+        <circle cx="7.5" cy="14.5" r="1.5"/>
+        <circle cx="16.5" cy="14.5" r="1.5"/>
+      </svg>
+    </div>
+    <div class="header-text">
+      <h1>Miami Car Deals</h1>
+      <p>Calculadora de pagos — con Nicolás</p>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Datos del vehículo</div>
+
+    <div class="field">
+      <label>Precio del vehículo</label>
+      <div class="input-wrap">
+        <span class="input-prefix">$</span>
+        <input type="number" id="price" value="25000" min="1000" max="150000" step="500">
+      </div>
+    </div>
+
+    <div class="row2">
+      <div class="field">
+        <label>Down payment (inicial)</label>
+        <div class="input-wrap">
+          <span class="input-prefix">$</span>
+          <input type="number" id="down" value="3000" min="0" step="100">
+        </div>
+      </div>
+      <div class="field">
+        <label>Plazo</label>
+        <div class="select-wrap">
+          <select id="term">
+            <option value="36">36 meses</option>
+            <option value="48">48 meses</option>
+            <option value="60" selected>60 meses</option>
+            <option value="72">72 meses</option>
+            <option value="84">84 meses</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="field">
+      <label>Puntaje de crédito aproximado</label>
+      <div class="select-wrap">
+        <select id="score">
+          <option value="bad">Menos de 580 — sin crédito / muy bajo</option>
+          <option value="fair" selected>580 – 649 — crédito bajo</option>
+          <option value="good">650 – 699 — crédito regular</option>
+          <option value="vgood">700 – 749 — crédito bueno</option>
+          <option value="excellent">750+ — crédito excelente</option>
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <div id="status" class="status status-warn">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+    <span id="status-text">Crédito bajo — aprobación posible con condiciones</span>
+  </div>
+
+  <div class="result-card">
+    <div class="result-label">Pago mensual estimado</div>
+    <div class="result-amount">$<span id="monthly-val">468</span></div>
+    <div class="result-sub">Estimado · No corre tu crédito</div>
+    <div class="metrics">
+      <div class="metric">
+        <div class="m-label">APR est.</div>
+        <div class="m-val" id="apr-val">18%</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Total</div>
+        <div class="m-val" id="total-val">$30.1k</div>
+      </div>
+      <div class="metric">
+        <div class="m-label">Intereses</div>
+        <div class="m-val" id="interest-val">$5.1k</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="cta-card">
+    <p>¿Listo para dar el siguiente paso?<br><strong>Nicolás te ayuda a conseguir el mejor deal.</strong><br>Enviamos a todos los estados de USA.</p>
+    <a class="btn-wa" href="https://wa.me/13057272781?text=Hola%20Nicol%C3%A1s%2C%20us%C3%A9%20la%20calculadora%20y%20quiero%20saber%20m%C3%A1s%20sobre%20financiamiento" target="_blank">
+      <svg viewBox="0 0 24 24"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347z"/><path d="M12 0C5.373 0 0 5.373 0 12c0 2.127.558 4.126 1.532 5.862L.057 23.203a.75.75 0 0 0 .916.916l5.34-1.475A11.949 11.949 0 0 0 12 24c6.627 0 12-5.373 12-12S18.627 0 12 0zm0 21.75a9.716 9.716 0 0 1-4.953-1.354l-.355-.211-3.668 1.013 1.013-3.669-.211-.354A9.718 9.718 0 0 1 2.25 12C2.25 6.615 6.615 2.25 12 2.25S21.75 6.615 21.75 12 17.385 21.75 12 21.75z"/></svg>
+      Escribirle a Nicolás por WhatsApp
+    </a>
+  </div>
+
+  <p class="disclaimer">Cálculo estimado con fines informativos únicamente. El APR y los pagos reales dependen del dealer, la financiera y tu historial crediticio. Este cálculo no afecta tu crédito.</p>
+
+</div>
+
+<script>
+const aprMap = { bad: 24, fair: 18, good: 13, vgood: 8, excellent: 5 };
+const statusMap = {
+  bad: { cls: 'status-bad', icon: 'x', text: 'Crédito muy bajo — casos especiales, hablá con Nicolás' },
+  fair: { cls: 'status-warn', icon: 'info', text: 'Crédito bajo — aprobación posible con condiciones' },
+  good: { cls: 'status-warn', icon: 'info', text: 'Crédito regular — buenas chances de aprobación' },
+  vgood: { cls: 'status-good', icon: 'check', text: 'Crédito bueno — aprobación probable con buen APR' },
+  excellent: { cls: 'status-good', icon: 'check', text: 'Crédito excelente — mejores tasas disponibles' }
+};
+
+const icons = {
+  check: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="9 12 11 14 15 10"/></svg>',
+  info: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>',
+  x: '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>'
+};
+
+function fmt(n) {
+  if (n >= 10000) return '$' + (n / 1000).toFixed(1) + 'k';
+  return '$' + Math.round(n).toLocaleString('en-US');
+}
+
+function calc() {
+  const price = parseFloat(document.getElementById('price').value) || 0;
+  const down = parseFloat(document.getElementById('down').value) || 0;
+  const term = parseInt(document.getElementById('term').value);
+  const score = document.getElementById('score').value;
+  const apr = aprMap[score];
+  const principal = Math.max(price - down, 0);
+  const r = apr / 100 / 12;
+  const monthly = r === 0 ? principal / term : principal * (r * Math.pow(1 + r, term)) / (Math.pow(1 + r, term) - 1);
+  const total = monthly * term + down;
+  const interest = Math.max(total - price, 0);
+
+  document.getElementById('monthly-val').textContent = Math.round(monthly).toLocaleString('en-US');
+  document.getElementById('apr-val').textContent = apr + '%';
+  document.getElementById('total-val').textContent = fmt(total);
+  document.getElementById('interest-val').textContent = fmt(interest);
+
+  const s = statusMap[score];
+  const bar = document.getElementById('status');
+  bar.className = 'status ' + s.cls;
+  bar.innerHTML = icons[s.icon] + '<span>' + s.text + '</span>';
+}
+
+['price', 'down', 'term', 'score'].forEach(id => document.getElementById(id).addEventListener('input', calc));
+calc();
+</script>
+</body>
+</html>
